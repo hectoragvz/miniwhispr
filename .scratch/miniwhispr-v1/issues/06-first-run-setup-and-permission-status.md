@@ -6,13 +6,13 @@
 
 **Blocked by:** 04 (Insertion and failure handling)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] First-run window shows the four steps in order, each with a live check mark driven by the real Keychain and permission status
-- [ ] Step one reuses the Groq API key entry from ticket 03
-- [ ] Microphone and Accessibility steps open the relevant System Settings pane and tick once granted, without restarting the app
-- [ ] Input-source step detects whether "Select the previous input source" is enabled on Ctrl + Space and explains how to turn it off
-- [ ] The window does not appear on later launches once all steps are complete
-- [ ] Menu shows Microphone and Accessibility status
-- [ ] A Dictation started with a missing permission shows the error Toast and inserts nothing; covered by a core test
-- [ ] Manual check: reset permissions with `tccutil`, relaunch, complete setup, and dictate successfully
+- [x] First-run window shows the four steps in order, each with a live check mark driven by the real Keychain and permission status
+- [x] Step one reuses the Groq API key entry from ticket 03
+- [x] Microphone and Accessibility steps open the relevant System Settings pane and tick once granted, without restarting the app
+- [x] Input-source step detects whether "Select the previous input source" is enabled on Ctrl + Space and explains how to turn it off
+- [x] The window does not appear on later launches once all steps are complete
+- [x] Menu shows Microphone and Accessibility status
+- [x] A Dictation started with a missing permission shows the error Toast and inserts nothing; covered by a core test
+- [x] Manual check: reset permissions with `tccutil`, relaunch, complete setup, and dictate successfully

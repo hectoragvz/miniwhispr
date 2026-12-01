@@ -1,6 +1,7 @@
 //! The Groq API key, kept in the macOS Keychain and nowhere else: never in a
 //! config file, the log or the repo.
 
+use security_framework::item::{ItemClass, ItemSearchOptions};
 use security_framework::passwords::{get_generic_password, set_generic_password};
 
 const SERVICE: &str = "com.hectoragvz.miniwhispr";
@@ -17,6 +18,24 @@ pub fn read() -> Result<Option<String>, String> {
         Err(e) if e.code() == NOT_FOUND => Ok(None),
         Err(e) => Err(format!(
             "Could not read the Groq API key from the Keychain: {e}"
+        )),
+    }
+}
+
+/// Whether a key is saved. Looks only at the item's attributes, never the
+/// key itself, so macOS never asks for Keychain access.
+pub fn exists() -> Result<bool, String> {
+    let found = ItemSearchOptions::new()
+        .class(ItemClass::generic_password())
+        .service(SERVICE)
+        .account(ACCOUNT)
+        .load_attributes(true)
+        .search();
+    match found {
+        Ok(items) => Ok(!items.is_empty()),
+        Err(e) if e.code() == NOT_FOUND => Ok(false),
+        Err(e) => Err(format!(
+            "Could not look for the Groq API key in the Keychain: {e}"
         )),
     }
 }

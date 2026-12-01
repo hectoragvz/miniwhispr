@@ -39,7 +39,7 @@ It is a personal, open-source project: there are no downloads, you clone it and 
 
 Miniwhispr appears in the menu bar, with no Dock icon. It turns on **Launch at login** the first time it runs. You can turn it off from its menu.
 
-Enter your Groq API key from the menu bar icon, under **Groq API key…**. Then hold Ctrl + Space to dictate. The first time, macOS asks for two permissions: **Accessibility**, to catch the shortcut and insert the text, and **Microphone**. Grant both.
+The first time, a setup window walks you through four steps: your Groq API key, the **Microphone** permission, the **Accessibility** permission (to catch the shortcut and insert the text), and turning off macOS's own Ctrl + Space shortcut for switching input sources. Then hold Ctrl + Space to dictate. The menu shows whether both permissions are still granted, and you can change the key under **Groq API key…**.
 
 ## Develop
 

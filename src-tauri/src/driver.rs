@@ -15,6 +15,7 @@ use crate::dictation::{Clock, Dictation, Feedback, Release, Sound, Toast};
 use crate::groq::GroqTranscriber;
 use crate::microphone::Microphone;
 use crate::paste::PasteInserter;
+use crate::permissions::MacPermissions;
 use crate::shortcut::{self, Shortcut};
 use crate::sounds::Sounds;
 use crate::toast;
@@ -52,6 +53,7 @@ pub fn start(app: &AppHandle, copy_item: MenuItem<Wry>) {
                     app,
                     sounds: Sounds::load(),
                 }),
+                Box::new(MacPermissions),
                 Box::new(SystemClock),
             );
             let mut copy_enabled = false;

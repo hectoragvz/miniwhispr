@@ -7,10 +7,7 @@ use std::ptr::{self, NonNull};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use objc2_application_services::{AXIsProcessTrustedWithOptions, kAXTrustedCheckOptionPrompt};
-use objc2_core_foundation::{
-    CFBoolean, CFDictionary, CFMachPort, CFRetained, CFRunLoop, kCFRunLoopCommonModes,
-};
+use objc2_core_foundation::{CFMachPort, CFRetained, CFRunLoop, kCFRunLoopCommonModes};
 use objc2_core_graphics::{
     CGEvent, CGEventField, CGEventFlags, CGEventTapLocation, CGEventTapOptions,
     CGEventTapPlacement, CGEventTapProxy, CGEventType, CGKeyCode,
@@ -78,7 +75,7 @@ fn run_tap(on_shortcut: Box<dyn Fn(Shortcut, Instant) + Send>) {
     .iter()
     .fold(0, |mask, kind| mask | 1 << kind.0);
 
-    let mut asked = false;
+    let mut warned = false;
     let port = loop {
         // SAFETY: `on_event` matches what macOS expects of a tap callback,
         // and `tap` stays valid forever.
@@ -95,12 +92,12 @@ fn run_tap(on_shortcut: Box<dyn Fn(Shortcut, Instant) + Send>) {
         if let Some(port) = port {
             break port;
         }
-        // macOS refuses the tap until Miniwhispr has Accessibility. Ask once,
-        // then keep trying so it starts working as soon as it is granted.
-        if !asked {
+        // macOS refuses the tap until Miniwhispr has Accessibility, which
+        // first-run setup and the menu ask for. Keep trying, so it starts
+        // working as soon as it is granted.
+        if !warned {
             log::warn!("Ctrl + Space needs the Accessibility permission");
-            ask_for_accessibility();
-            asked = true;
+            warned = true;
         }
         thread::sleep(Duration::from_secs(1));
     };
@@ -170,15 +167,6 @@ unsafe extern "C-unwind" fn on_event(
     } else {
         pass
     }
-}
-
-/// Shows macOS's prompt to grant Miniwhispr Accessibility.
-fn ask_for_accessibility() {
-    // SAFETY: reading a constant macOS defines.
-    let prompt = unsafe { kAXTrustedCheckOptionPrompt };
-    let options = CFDictionary::from_slices(&[prompt], &[CFBoolean::new(true)]);
-    // SAFETY: the options dictionary has the key and value types macOS expects.
-    unsafe { AXIsProcessTrustedWithOptions(Some(options.as_opaque())) };
 }
 
 /// A keyboard event, reduced to what matters for Ctrl + Space.

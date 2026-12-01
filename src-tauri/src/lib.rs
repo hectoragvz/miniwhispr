@@ -8,7 +8,10 @@ mod key_window;
 mod launch_at_login;
 mod menu_bar;
 mod microphone;
+mod page_window;
 mod paste;
+mod permissions;
+mod setup_window;
 mod shortcut;
 mod sounds;
 mod toast;
@@ -28,7 +31,12 @@ pub fn run() {
             toast::toast_hidden,
             key_window::has_groq_key,
             key_window::save_groq_key,
-            key_window::show_key_window,
+            page_window::fit_window,
+            setup_window::setup_status,
+            setup_window::allow_microphone,
+            setup_window::allow_accessibility,
+            setup_window::open_keyboard_settings,
+            setup_window::close_setup_window,
         ])
         .setup(|app| {
             // Menu bar only, no Dock icon. Info.plist sets LSUIElement for the
@@ -45,6 +53,7 @@ pub fn run() {
             let copy_last_dictation = menu_bar::create(app.handle())?;
             toast::create(app.handle())?;
             driver::start(app.handle(), copy_last_dictation);
+            setup_window::open_unless_done(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!())

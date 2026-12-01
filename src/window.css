@@ -1,0 +1,46 @@
+/* What every Miniwhispr window shares, apart from the Toast: native macOS
+   colours and 13px system text. */
+
+:root {
+  color-scheme: light dark;
+  --background: #ececec;
+  --text: #1d1d1f;
+  --secondary-text: #6e6e73;
+  --field: #ffffff;
+  --field-border: rgba(0, 0, 0, 0.15);
+  --accent: #007aff;
+  --error: #d70015;
+  --success: #34c759;
+  --separator: rgba(0, 0, 0, 0.1);
+  --button: #ffffff;
+  --button-border: rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #2a2a2c;
+    --text: #f5f5f7;
+    --secondary-text: #98989d;
+    --field: #1c1c1e;
+    --field-border: rgba(255, 255, 255, 0.15);
+    --accent: #0a84ff;
+    --error: #ff6961;
+    --success: #30d158;
+    --separator: rgba(255, 255, 255, 0.1);
+    --button: rgba(255, 255, 255, 0.16);
+    --button-border: transparent;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+  font: 13px/18px -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}

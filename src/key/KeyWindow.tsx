@@ -23,7 +23,7 @@ export function KeyWindow() {
       return;
     }
     shown.current = true;
-    invoke("show_key_window", {
+    invoke("fit_window", {
       contentHeight: page.current.getBoundingClientRect().height,
       visibleHeight: window.innerHeight,
     }).catch((reason: unknown) => console.error("Could not show the window:", reason));

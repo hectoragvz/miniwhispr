@@ -1,0 +1,139 @@
+/* First-run setup, 480 wide (the width in src-tauri/src/setup_window.rs) and as
+   tall as this content. The step marks are 22px circles; every button is
+   28px tall, like the key form's Save. */
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.setup-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.setup-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-step {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--separator);
+}
+
+.setup-step:last-child {
+  padding-bottom: 0;
+}
+
+/* Steps after the current one wait their turn. */
+.setup-step-later .setup-step-content {
+  opacity: 0.5;
+}
+
+.setup-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  /* Centres the mark on the 28px step header. */
+  margin-top: 3px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 50%;
+  color: var(--secondary-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.setup-step-current .setup-mark {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.setup-mark-done {
+  border: none;
+  background: var(--success);
+  color: #ffffff;
+}
+
+.setup-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.setup-step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.setup-step-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.setup-text {
+  margin: 0;
+  color: var(--secondary-text);
+}
+
+/* The key form brings its own margins for its window; here the step lays
+   it out. */
+.setup-step .key-form {
+  gap: 10px;
+  padding: 4px 0 0;
+}
+
+.setup-button {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 14px;
+  border: 0.5px solid var(--button-border);
+  border-radius: 6px;
+  background: var(--button);
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.1);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+}
+
+.setup-button:active:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+.setup-button:disabled {
+  opacity: 0.4;
+}
+
+.setup-button-primary {
+  padding: 0 18px;
+  border-color: transparent;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.setup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--separator);
+}

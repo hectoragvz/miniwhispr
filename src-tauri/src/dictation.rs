@@ -50,6 +50,13 @@ pub trait Feedback {
     fn play(&mut self, sound: Sound);
 }
 
+/// Whether macOS lets Miniwhispr hear the microphone and press keys (the
+/// Microphone and Accessibility permissions). Asked at every Dictation, so a
+/// permission granted while the app runs counts at once.
+pub trait Permissions {
+    fn all_granted(&self) -> bool;
+}
+
 /// The current time. A trait so tests can move time forward by hand.
 pub trait Clock {
     fn now(&self) -> Instant;
@@ -113,6 +120,7 @@ pub struct Dictation {
     cleaner: Box<dyn Cleaner>,
     inserter: Box<dyn Inserter>,
     feedback: Box<dyn Feedback>,
+    permissions: Box<dyn Permissions>,
     clock: Box<dyn Clock>,
 }
 
@@ -123,6 +131,7 @@ impl Dictation {
         cleaner: Box<dyn Cleaner>,
         inserter: Box<dyn Inserter>,
         feedback: Box<dyn Feedback>,
+        permissions: Box<dyn Permissions>,
         clock: Box<dyn Clock>,
     ) -> Self {
         Self {
@@ -134,6 +143,7 @@ impl Dictation {
             cleaner,
             inserter,
             feedback,
+            permissions,
             clock,
         }
     }
@@ -211,6 +221,10 @@ impl Dictation {
     }
 
     fn start_listening(&mut self, started_at: Instant) {
+        if !self.permissions.all_granted() {
+            self.fail("A permission is missing; the menu shows which");
+            return;
+        }
         if let Err(e) = self.recorder.start() {
             log::error!("Could not start recording: {e}");
             self.state = State::Idle;
@@ -245,14 +259,17 @@ impl Dictation {
                 self.state = State::Idle;
                 self.ready_at = self.clock.now();
             }
-            Err(e) => {
-                log::error!("Dictation failed: {e}");
-                self.feedback.show(Toast::Error);
-                self.state = State::Error {
-                    until: self.clock.now() + ERROR_TOAST,
-                };
-            }
+            Err(e) => self.fail(&e),
         }
+    }
+
+    /// Shows the error Toast for a Dictation that produced no text.
+    fn fail(&mut self, reason: &str) {
+        log::error!("Dictation failed: {reason}");
+        self.feedback.show(Toast::Error);
+        self.state = State::Error {
+            until: self.clock.now() + ERROR_TOAST,
+        };
     }
 
     /// Transcribes `audio`, trying a second time if the first fails, so a
@@ -362,6 +379,14 @@ mod tests {
         }
     }
 
+    /// Whether every permission a Dictation needs is granted. Tests flip it.
+    struct FakePermissions(Rc<Cell<bool>>);
+    impl Permissions for FakePermissions {
+        fn all_granted(&self) -> bool {
+            self.0.get()
+        }
+    }
+
     struct FakeInserter(Log);
     impl Inserter for FakeInserter {
         fn insert(&mut self, text: &str) {
@@ -376,6 +401,7 @@ mod tests {
         log: Log,
         transcriptions: Transcriptions,
         cleanups: Cleanups,
+        permissions_granted: Rc<Cell<bool>>,
     }
 
     const TRANSCRIPTION_TIME: Duration = Duration::from_secs(1);
@@ -386,6 +412,7 @@ mod tests {
             let clock = FakeClock(Rc::new(Cell::new(Instant::now())));
             let transcriptions = Transcriptions::default();
             let cleanups = Cleanups::default();
+            let permissions_granted = Rc::new(Cell::new(true));
             let core = Dictation::new(
                 Box::new(FakeRecorder(log.clone())),
                 Box::new(FakeTranscriber {
@@ -396,6 +423,7 @@ mod tests {
                 Box::new(FakeCleaner(cleanups.clone())),
                 Box::new(FakeInserter(log.clone())),
                 Box::new(FakeFeedback(log.clone())),
+                Box::new(FakePermissions(permissions_granted.clone())),
                 Box::new(clock.clone()),
             );
             Self {
@@ -404,6 +432,7 @@ mod tests {
                 log,
                 transcriptions,
                 cleanups,
+                permissions_granted,
             }
         }
 
@@ -752,6 +781,36 @@ mod tests {
         h.wait_out_error();
         h.seen();
 
+        h.dictate();
+
+        assert_eq!(h.inserted(), vec!["hello"]);
+    }
+
+    #[test]
+    fn a_dictation_with_a_permission_missing_shows_the_error_toast_and_inserts_nothing() {
+        let mut h = Harness::new();
+        h.dictate();
+        h.seen();
+        h.permissions_granted.set(false);
+
+        h.dictate();
+        h.wait_out_error();
+
+        assert_eq!(
+            h.seen(),
+            vec![Seen::Toast(Toast::Error), Seen::Toast(Toast::Hidden)]
+        );
+        assert_eq!(h.core.last_dictation(), Some("hello"));
+    }
+
+    #[test]
+    fn once_the_permission_is_granted_the_next_dictation_works() {
+        let mut h = Harness::new();
+        h.permissions_granted.set(false);
+        h.dictate();
+        h.wait_out_error();
+
+        h.permissions_granted.set(true);
         h.dictate();
 
         assert_eq!(h.inserted(), vec!["hello"]);
